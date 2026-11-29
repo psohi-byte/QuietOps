@@ -1,9 +1,11 @@
-// Traffic simulator: fake players for the DEVELOPMENT environment only.
+// Traffic simulator: fake players. Development by default; Production only with --production.
 //
 // What it's for: showing the whole pipeline working (flag split -> exposure -> events ->
-// Flagsmith results) in the demo, and checking the wiring without waiting for real players.
-// What it's NOT for: the real result. Simulated players never touch Production, and the
-// outcome rates below are assumptions we typed in, so a simulated "winner" proves nothing.
+// Flagsmith results) in the demo, checking the wiring, and topping up a thin experiment.
+// Caution: the outcome rates below are assumptions we typed in, so simulated players pull the
+// result toward those rates. If you add them to Production (--production), say so in the
+// results and the demo. Simulated players have ids starting with "sim-" and their events
+// carry metadata.simulated = true, so they can always be told apart from real players.
 //
 // Each fake player does exactly what the game does on a counted round:
 //   1. identify with a fresh anonymous id
@@ -14,7 +16,9 @@
 // Usage:
 //   npm run simulate                      # 200 players
 //   npm run simulate -- --players 50 --concurrency 5
-// Reads VITE_FLAGSMITH_ENV_KEY from .env.local (the Development key). Refuses the Production key.
+//   VITE_FLAGSMITH_ENV_KEY=<production key> npm run simulate -- --players 19 --production
+// Reads VITE_FLAGSMITH_ENV_KEY from .env.local (the Development key) unless the shell sets it.
+// Refuses the Production key unless --production is passed.
 import { createFlagsmithInstance } from '@flagsmith/flagsmith/isomorphic';
 
 const PRODUCTION_KEY = 'bwLu5Dz3bc9NU3Saqwi9h6'; // public client key of the live site
@@ -44,8 +48,9 @@ if (!key) {
   console.error('VITE_FLAGSMITH_ENV_KEY missing. Run with: npm run simulate (reads .env.local)');
   process.exit(1);
 }
-if (key === PRODUCTION_KEY) {
-  console.error('Refusing to run: that is the PRODUCTION key. Simulated players must never reach the real experiment.');
+const isProduction = key === PRODUCTION_KEY;
+if (isProduction && !process.argv.includes('--production')) {
+  console.error('Refusing to run: that is the PRODUCTION key. Pass --production to add simulated players to the live experiment.');
   process.exit(1);
 }
 
@@ -82,7 +87,7 @@ async function playOne(i) {
   t[outcome]++;
 }
 
-console.log(`Simulating ${PLAYERS} players on the Development environment (run ${run})...`);
+console.log(`Simulating ${PLAYERS} players on the ${isProduction ? 'PRODUCTION' : 'Development'} environment (run ${run})...`);
 let next = 0;
 let failed = 0;
 async function worker() {
