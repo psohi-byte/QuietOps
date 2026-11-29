@@ -2,6 +2,8 @@
 
 A 60-second outage game that tests how alert layout affects diagnosis.
 
+**Demo video:** https://youtu.be/QWo_SuQvVk4
+
 **Play it:** https://quiet-ops-kohl.vercel.app
 
 **Live results:** https://quiet-ops-kohl.vercel.app/results
