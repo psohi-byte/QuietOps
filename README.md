@@ -46,7 +46,23 @@ Flagsmith locks the experiment flag while an experiment is running, so the kill 
 
 The [live results page](https://quiet-ops-kohl.vercel.app/results) checks for updates about once a minute and shows each dashboard's success rate, the estimated chance the grouped view performs better, and how players answered. A Vercel function in `api/results.js` reads Flagsmith results with a key kept on the server.
 
-_Experiment running. Final numbers will be posted here._
+**Grouped wins.** Results from experiment #795 (50 players, as of Nov 29, 2026):
+
+| Dashboard | Players | Found the root cause | Wrong diagnosis | Timed out |
+| --- | --- | --- | --- | --- |
+| Control (chronological list) | 23 | **39%** (9) | 52% (12) | 0% (0) |
+| Grouped | 27 | **63%** (17) | 30% (8) | 4% (1) |
+
+- Grouped players found the root cause **24 points more often** than list players (63% vs 39%), a 61% relative lift.
+- Wrong diagnoses dropped from 52% to 30%.
+- Estimated **chance that grouped is better: about 95%** (Beta-Binomial model on the found-the-root-cause rate). Our decision rule before the experiment was to pick grouped at 80% or higher.
+- The guardrail held: one grouped player timed out (4%).
+
+The sample is small, so we read this as strong early evidence rather than a final answer.
+
+### Next step: roll out the winner
+
+The plan is to end the experiment and roll out grouped with the same `dashboard_variant` flag, in stages: **10% → 50% → 100%** of players. Each stage is a percentage change in Flagsmith, with no code change or deploy. If anything goes wrong at a stage, we turn the percentage back down. The live results page shows the current rollout stage once the experiment ends.
 
 We stopped #595 early to redesign the grouped dashboard to resemble an on-call console and remove hints. We stopped #610 after one player to fix dependency lines that crossed service labels and make the map clickable. Only data from the current experiment, #795, counts. People who played an earlier version do not count again.
 
